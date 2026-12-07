@@ -22,6 +22,7 @@ spec:
               take several minutes on this hardware, so check whether the pod is
               still loading before treating this as a fault.
 
+{{- if .Values.llamaCpp.enabled }}
 {{- range $model := (include "azimuth-inference.models" $ | fromYaml).models }}
         - alert: InferenceTargetMissing
           expr: absent(up{container="llama-server", model="{{ $model.name }}"})
@@ -35,6 +36,7 @@ spec:
               Prometheus has no target for model {{ $model.name }}. Either its
               StatefulSet is gone, monitoring.enabled is false, or the ServiceMonitor
               no longer matches its Service.
+{{- end }}
 {{- end }}
 
         - alert: InferenceGenerationStalled
