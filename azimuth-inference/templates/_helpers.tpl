@@ -346,14 +346,23 @@ azimuth.stackhpc.com/inference-model: {{ .model.name }}
 {{- end }}
 
 {{- define "azimuth-inference.modelAliases" -}}
+{{- $aliases := list -}}
+{{- if and .Values.vllm .Values.vllm.enabled -}}
+{{- if .Values.vllm.ttt.enabled -}}
+  {{- $aliases = append $aliases .Values.vllm.ttt.huggingface.model -}}
+{{- end -}}
+{{- if .Values.vllm.tti.enabled -}}
+  {{- $aliases = append $aliases .Values.vllm.tti.huggingface.model -}}
+{{- end -}}
+{{- else -}}
 {{- $models := fromYamlArray ( include "azimuth-inference.modelList" . ) -}}
 {{- $profiles := .Values.llamaCpp.profiles -}}
-{{- $aliases := list -}}
 {{- range $model := $models -}}
   {{- $profile := index $profiles $model.name -}}
   {{- if and $profile $profile.modelAlias -}}
     {{- $aliases = append $aliases $profile.modelAlias -}}
   {{- end -}}
+{{- end -}}
 {{- end -}}
 {{- $aliases | toJson -}}
 {{- end -}}
