@@ -113,6 +113,11 @@ model_list:
 {{- end }}
 
 {{- define "azimuth-inference.gatewayModelList" }}
+{{- $vllm := .Values.vllm.enabled }}
+{{- $llama := .Values.llamaCpp.enabled }}
+{{- if or (and $vllm $llama) (not (or $vllm $llama)) }}
+{{- fail "exactly one of vllm.enabled and llamaCpp.enabled must be true" }}
+{{- end }}
 {{- if and .Values.vllm .Values.vllm.enabled }}
 {{- include "azimuth-inference.vllmGatewayModelList" . }}
 {{- else }}
