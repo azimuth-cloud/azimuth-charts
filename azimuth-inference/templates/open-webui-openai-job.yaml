@@ -61,7 +61,7 @@ spec:
             exec:
               command:
               - /bin/sh
-              - c
+              - -c
               - |
                 [ "$(curl -s -o /dev/null -w '%{http_code}' "${LITELLM_URL}/health/readiness")" -eq 200 ]
             periodSeconds: 10

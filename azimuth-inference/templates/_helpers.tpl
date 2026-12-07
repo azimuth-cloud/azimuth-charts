@@ -113,6 +113,11 @@ model_list:
 {{- end }}
 
 {{- define "azimuth-inference.gatewayModelList" }}
+{{- $vllm := .Values.vllm.enabled }}
+{{- $llama := .Values.llamaCpp.enabled }}
+{{- if or (and $vllm $llama) (not (or $vllm $llama)) }}
+{{- fail "exactly one of vllm.enabled and llamaCpp.enabled must be true" }}
+{{- end }}
 {{- if and .Values.vllm .Values.vllm.enabled }}
 {{- include "azimuth-inference.vllmGatewayModelList" . }}
 {{- else }}
@@ -134,7 +139,7 @@ model_list:
     "timeout" 600 
     "streamTimeout" 600 
     "id" $id 
-    "maxInputTokens" .backend.modelMaxContentLength 
+    "maxInputTokens" .backend.api.modelMaxContextLength
     "mode" $mode
 ) }}
 {{- end }}
@@ -346,14 +351,23 @@ azimuth.stackhpc.com/inference-model: {{ .model.name }}
 {{- end }}
 
 {{- define "azimuth-inference.modelAliases" -}}
+{{- $aliases := list -}}
+{{- if and .Values.vllm .Values.vllm.enabled -}}
+{{- if .Values.vllm.ttt.enabled -}}
+  {{- $aliases = append $aliases .Values.vllm.ttt.huggingface.model -}}
+{{- end -}}
+{{- if .Values.vllm.tti.enabled -}}
+  {{- $aliases = append $aliases .Values.vllm.tti.huggingface.model -}}
+{{- end -}}
+{{- else -}}
 {{- $models := fromYamlArray ( include "azimuth-inference.modelList" . ) -}}
 {{- $profiles := .Values.llamaCpp.profiles -}}
-{{- $aliases := list -}}
 {{- range $model := $models -}}
   {{- $profile := index $profiles $model.name -}}
   {{- if and $profile $profile.modelAlias -}}
     {{- $aliases = append $aliases $profile.modelAlias -}}
   {{- end -}}
+{{- end -}}
 {{- end -}}
 {{- $aliases | toJson -}}
 {{- end -}}
