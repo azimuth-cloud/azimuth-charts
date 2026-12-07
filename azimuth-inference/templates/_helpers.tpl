@@ -134,7 +134,7 @@ model_list:
     "timeout" 600 
     "streamTimeout" 600 
     "id" $id 
-    "maxInputTokens" .backend.modelMaxContentLength 
+    "maxInputTokens" .backend.api.modelMaxContextLength
     "mode" $mode
 ) }}
 {{- end }}
